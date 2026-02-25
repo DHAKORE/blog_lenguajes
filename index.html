@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blog Académico — Lenguajes Formales & Expresiones Regulares</title>
+  <meta name="description" content="Blog profesional y estudiantil sobre Teoría de Lenguajes Formales y Expresiones Regulares: conceptos, ejemplos, diagramas y referencias APA." />
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.08);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --brand: #4aa3ff;
+      --brand2:#8a5cff;
+      --ok:#42d392;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --codebg: rgba(0,0,0,.35);
+      --chip: rgba(255,255,255,.10);
+      --link: #7cc4ff;
+      --link2:#c2a7ff;
+      --ring: 0 0 0 4px rgba(74,163,255,.25);
+      --radius: 18px;
+      --radius2: 26px;
+      --max: 1120px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    /* Light theme overrides */
+    html[data-theme="light"]{
+      --bg: #f4f6fb;
+      --panel: rgba(15, 23, 42, .05);
+      --panel2: rgba(15, 23, 42, .07);
+      --text: rgba(15, 23, 42, .95);
+      --muted: rgba(15, 23, 42, .72);
+      --border: rgba(15, 23, 42, .12);
+      --shadow: 0 12px 30px rgba(15,23,42,.10);
+      --brand: #0f4c81;
+      --brand2:#6a35ff;
+      --codebg: rgba(15,23,42,.06);
+      --chip: rgba(15,23,42,.06);
+      --link: #0f4c81;
+      --link2:#6a35ff;
+      --ring: 0 0 0 4px rgba(15,76,129,.18);
+    }
+
+    *{box-sizing:border-box}
+    html, body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(74,163,255,.22), transparent 60%),
+                  radial-gradient(1000px 600px at 85% 15%, rgba(138,92,255,.18), transparent 58%),
+                  radial-gradient(900px 500px at 50% 90%, rgba(66,211,146,.12), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x:hidden;
+    }
+
+    a{color: var(--link); text-decoration: none;}
+    a:hover{ text-decoration: underline; }
+
+    /* Smooth entrance animations */
+    @media (prefers-reduced-motion: no-preference) {
+      .fade-up{opacity:0; transform:translateY(14px); animation: fadeUp .7s ease forwards;}
+      .delay-1{animation-delay:.05s}
+      .delay-2{animation-delay:.12s}
+      .delay-3{animation-delay:.20s}
+      .delay-4{animation-delay:.28s}
+      @keyframes fadeUp {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .floaty{animation: floaty 5.5s ease-in-out infinite;}
+      @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    }
+
+    /* Top bar */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.10));
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] .topbar{
+      background: linear-gradient(to bottom, rgba(255,255,255,.90), rgba(255,255,255,.70));
+    }
+    .topbar-inner{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 12px 18px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      justify-content: space-between;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width: 220px;
+    }
+    .logo{
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      border: 1px solid var(--border);
+    }
+    .logo svg{width:22px; height:22px; fill:#fff; opacity:.95}
+    .brand-title{
+      display:flex; flex-direction:column; line-height:1.1;
+    }
+    .brand-title strong{font-size:14px}
+    .brand-title span{font-size:12px; color: var(--muted)}
+    /* NUEVO: equipo */
+    .teamline{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .team-badge{
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--chip);
+      color: var(--muted);
+    }
+
+    .nav{
+      display:flex; gap:10px; flex-wrap:wrap;
+      justify-content:center;
+    }
+    .nav a{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .nav a:hover{
+      background: var(--chip);
+      border-color: var(--border);
+      color: var(--text);
+      text-decoration:none;
+    }
+    .actions{
+      display:flex; align-items:center; gap:10px;
+      min-width: 220px;
+      justify-content:flex-end;
+    }
+    .search{
+      position: relative;
+      width: min(320px, 38vw);
+    }
+    .search input{
+      width:100%;
+      padding: 10px 12px 10px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      outline:none;
+    }
+    .search input:focus{ box-shadow: var(--ring); }
+    .search svg{
+      position:absolute; left:12px; top:50%;
+      transform:translateY(-50%);
+      width:16px; height:16px; opacity:.75;
+      fill: var(--muted);
+    }
+    .btn{
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      display:flex; align-items:center; gap:8px;
+      font-size: 13px;
+      user-select:none;
+    }
+    .btn:hover{ background: var(--panel2); }
+    .btn svg{width:16px; height:16px; fill: var(--muted);}
+
+    /* Hero */
+    .hero{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 26px 18px 14px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px){
+      .hero{ grid-template-columns: 1fr; }
+      .search{ display:none; }
+      .brand{ min-width:unset; }
+      .actions{ min-width:unset; }
+    }
+    .hero-card{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      min-height: 320px;
+    }
+
+    /* NUEVO: marca de agua "Equipo Arabia" */
+    .hero-card::after{
+      content:"EQUIPO ARABIA";
+      position:absolute;
+      right: 18px;
+      bottom: 14px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      font-size: 12px;
+      color: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.12);
+      backdrop-filter: blur(6px);
+      pointer-events:none;
+      text-transform: uppercase;
+    }
+    html[data-theme="light"] .hero-card::after{
+      color: rgba(15,23,42,.22);
+      border-color: rgba(15,23,42,.12);
+      background: rgba(255,255,255,.55);
+    }
+
+    .hero-card .cover{
+      height: 180px;
+      background:
+        linear-gradient(135deg, rgba(74,163,255,.55), rgba(138,92,255,.35)),
+        url('https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=1400&q=70') center/cover no-repeat;
+      border-bottom: 1px solid var(--border);
+      filter: saturate(1.05);
+    }
+    /* fallback for offline: gradient-only if image fails */
+    .hero-card .cover::after{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background: radial-gradient(600px 260px at 20% 20%, rgba(255,255,255,.14), transparent 55%);
+      pointer-events:none;
+    }
+    .hero-content{
+      padding: 18px 18px 18px;
+      display:flex; flex-direction:column; gap:10px;
+      position: relative;
+      z-index: 1;
+    }
+    .kicker{
+      display:flex; gap:8px; flex-wrap:wrap;
+      align-items:center;
+    }
+    .chip{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip strong{ color: var(--text); font-weight: 600; }
+    .hero h1{
+      margin: 0;
+      font-size: clamp(22px, 3.2vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .hero p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .hero-cta{
+      margin-top: 6px;
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .primary{
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      border: 1px solid rgba(255,255,255,.20);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(0,0,0,.20);
+    }
+    html[data-theme="light"] .primary{
+      border-color: rgba(15,23,42,.12);
+      box-shadow: 0 10px 20px rgba(15,23,42,.12);
+    }
+    .primary svg{ fill: rgba(255,255,255,.90); }
+
+    /* Sidebar */
+    .side{
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+    .card{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card h3{ margin: 0 0 8px; font-size: 14px; color: var(--text); }
+    .mini{
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .list{
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .list li{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.10);
+    }
+    html[data-theme="light"] .list li{ background: rgba(15,23,42,.03); }
+    .bullet{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      margin-top: 6px;
+      flex: 0 0 auto;
+    }
+
+    /* Layout main */
+    .main{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 6px 18px 36px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    /* Medium-like posts grid */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .post{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      position: relative;
+      overflow:hidden;
+    }
+    .post:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background: radial-gradient(420px 140px at 15% 0%, rgba(74,163,255,.18), transparent 60%),
+                  radial-gradient(420px 140px at 85% 0%, rgba(138,92,255,.14), transparent 60%);
+      pointer-events:none;
+    }
+    .post > *{ position: relative; }
+    .post h2{
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: -.01em;
+    }
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      font-size: 12px; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .pill{
+      border: 1px solid var(--border);
+      background: var(--chip);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .post p{ margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    .post ul{ margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+
+    /* Callouts */
+    .callout{
+      border: 1px dashed var(--border);
+      background: rgba(66,211,146,.09);
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-top: 12px;
+      color: var(--muted);
+    }
+    .callout strong{ color: var(--text); }
+
+    /* Code blocks */
+    pre{
+      background: var(--codebg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 16px;
+      overflow:auto;
+      margin: 10px 0 0;
+    }
+    code{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    pre code{ font-size: 13px; color: var(--text); }
+
+    /* Diagrams */
+    .diagram{
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(0,0,0,.08);
+      padding: 12px;
+      overflow:hidden;
+    }
+    html[data-theme="light"] .diagram{ background: rgba(15,23,42,.03); }
+    .diagram-title{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .diagram-title strong{ color: var(--text); }
+    .svgwrap{ width:100%; overflow:auto; }
+    .svgwrap svg{ min-width: 720px; }
+
+    /* References */
+    .refs{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .refs h2{ margin:0 0 10px; font-size: 18px; }
+    .refs ol{ margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .refs li{ margin: 10px 0; }
+
+    /* Footer */
+    footer{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 22px 18px 30px;
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Print (lista para exposición / PDF) */
+    @media print{
+      .topbar, .hero-cta, .search, .btn, .nav { display:none !important; }
+      body{ background:#fff; }
+      .post, .card, .refs, .hero-card{ box-shadow:none; }
+      a{ color:#000; text-decoration: none; }
+      .hero-card::after{ display:none !important; } /* no marca de agua en impresión */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1.447.894L16 17.618l-4.553 2.276A1 1 0 0 1 10 19V6H6v14H5a1 1 0 0 1-1-1V6z"/></svg>
+        </div>
+        <div class="brand-title">
+          <strong>Blog Académico</strong>
+          <span>Lenguajes Formales & ER</span>
+
+          <!-- NUEVO -->
+          <div class="teamline" aria-label="Equipo">
+            <span class="team-badge">Equipo Arabia</span>
+            <span>• ISC</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#intro">Introducción</a>
+        <a href="#alfabeto">Alfabeto</a>
+        <a href="#cadenas">Cadenas</a>
+        <a href="#lenguajes">Lenguajes</a>
+        <a href="#traductor">Traductor</a>
+        <a href="#compilador">Compilador</a>
+        <a href="#er">Expresiones Regulares</a>
+        <a href="#refs">Referencias</a>
+      </nav>
+
+      <div class="actions">
+        <div class="search" title="Busca por palabra clave (ej. alfabeto, kleene, lexer)">
+          <svg viewBox="0 0 24 24"><path d="M10 18a8 8 0 1 1 5.293-14.293A8 8 0 0 1 10 18zm11 3-6.1-6.1 1.4-1.4L22.4 19.6 21 21z"/></svg>
+          <input id="searchInput" type="search" placeholder="Buscar en el blog…" autocomplete="off" />
+        </div>
+        <button class="btn" id="themeBtn" type="button" title="Cambiar modo (claro/oscuro)">
+          <svg viewBox="0 0 24 24"><path d="M21.64 13a1 1 0 0 0-1.05-.14A8 8 0 0 1 11.14 3.41 1 1 0 0 0 10 2.36 10 10 0 1 0 21.64 13z"/></svg>
+          Modo
+        </button>
+        <button class="btn" id="printBtn" type="button" title="Imprimir / Guardar en PDF (lista para exposición)">
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7H6zm11-2V4H7v3h10zM6 22v-5h12v5H6zm11-2v-1H7v1h10zM6 14H4a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3h1v2H5a1 1 0 0 0-1 1v3h2v2zm14 0v-2h2V9a1 1 0 0 0-1-1h-1V6h1a3 3 0 0 1 3 3v3a2 2 0 0 1-2 2h-2z"/></svg>
+          PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-card fade-up">
+      <div class="cover" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="kicker">
+          <span class="chip"><strong>Unidad 1–2</strong> Teoría y práctica</span>
+          <span class="chip">Nivel: Estudiantil / Profesional</span>
+          <span class="chip">Incluye: diagramas + ejemplos</span>
+          <!-- NUEVO -->
+          <span class="chip"><strong>Equipo Arabia</strong> presentación</span>
+        </div>
+        <h1>Lenguajes Formales y Expresiones Regulares</h1>
+        <p>
+          Una guía clara y completa para comprender los conceptos clave de la teoría de lenguajes,
+          su relación con compiladores y cómo las expresiones regulares resuelven problemas reales.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#intro">
+            <svg viewBox="0 0 24 24"><path d="M12 16.5 4.5 9l1.4-1.4L12 13.7l6.1-6.1L19.5 9 12 16.5z"/></svg>
+            Empezar lectura
+          </a>
+          <a class="btn" href="#er">
+            <svg viewBox="0 0 24 24"><path d="M10 18a8 8 0 1 1 5.293-14.293A8 8 0 0 1 10 18zm11 3-6.1-6.1 1.4-1.4L22.4 19.6 21 21z"/></svg>
+            Ir a ER
+          </a>
+          <a class="btn" href="#refs">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z"/></svg>
+            APA-7
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card fade-up delay-1">
+        <h3>📌 Objetivo del blog</h3>
+        <div class="mini">
+          Explicar de forma ordenada: <b>alfabetos</b>, <b>cadenas</b>, <b>lenguajes</b>, estructura de <b>traductores</b>,
+          fases del <b>compilador</b> y el uso real de <b>expresiones regulares</b>.
+        </div>
+        <div class="mini" style="margin-top:10px;">
+          <span class="team-badge">Equipo Arabia</span>
+        </div>
+      </div>
+
+      <div class="card fade-up delay-2">
+        <h3>🧭 Ruta rápida</h3>
+        <ul class="list">
+          <li><span class="bullet"></span><div><b>Unidad 1:</b> Conceptos base (Σ, cadenas, lenguajes)</div></li>
+          <li><span class="bullet"></span><div><b>Unidad 1:</b> Traductores y compiladores</div></li>
+          <li><span class="bullet"></span><div><b>Unidad 2:</b> Expresiones regulares (teoría + práctica)</div></li>
+        </ul>
+      </div>
+
+      <div class="card fade-up delay-3">
+        <h3>🛠️ Tip para exposición</h3>
+        <div class="mini">
+          Usa el botón <b>PDF</b> para imprimir o guardar en PDF (ya viene con formato limpio).
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- MAIN -->
+  <main class="main" id="content">
+    <!-- GRID -->
+    <div class="grid">
+
+      <!-- 1 Intro -->
+      <article class="post fade-up delay-1" id="intro" data-keywords="introducción teoria lenguajes formales compiladores traductores equipo arabia">
+        <div class="meta">
+          <span class="pill">Tema 1</span>
+          <span>Lectura: 3–5 min</span>
+          <span>🔎 Base para compiladores</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1. Introducción a la Teoría de Lenguajes Formales</h2>
+        <p>
+          La <b>Teoría de Lenguajes Formales</b> estudia cómo se construyen y clasifican los lenguajes usados por las computadoras.
+          Es esencial porque permite modelar desde expresiones simples (como un número) hasta estructuras complejas (como un programa).
+        </p>
+        <p>
+          En la práctica, esta teoría se usa para crear: <b>compiladores</b>, <b>intérpretes</b>, analizadores de texto,
+          validadores y herramientas como motores de búsqueda o filtros.
+        </p>
+        <div class="callout">
+          <strong>Idea clave:</strong> un lenguaje formal es un conjunto de cadenas definidas sobre un alfabeto y reglas claras.
+        </div>
+      </article>
+
+      <!-- 1.1 Alphabet -->
+      <article class="post fade-up delay-2" id="alfabeto" data-keywords="alfabeto sigma simbolos conjunto finito equipo arabia">
+        <div class="meta">
+          <span class="pill">1.1</span>
+          <span>Concepto base</span>
+          <span>Σ = alfabeto</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1.1 Alfabeto</h2>
+        <p>
+          Un <b>alfabeto</b> es un conjunto finito de símbolos. Se representa comúnmente como <code>Σ</code>.
+          Los símbolos pueden ser letras, números, signos, etc.
+        </p>
+        <pre><code>Ejemplos:
+Σ = {0,1}
+Σ = {a,b,c}
+Σ = {+, -, *, /, (, )}</code></pre>
+        <div class="callout">
+          <strong>Tip:</strong> El alfabeto define “con qué letras puedo escribir” las cadenas de un lenguaje.
+        </div>
+      </article>
+
+      <!-- 1.2 Strings -->
+      <article class="post fade-up delay-3" id="cadenas" data-keywords="cadenas string epsilon longitud concatenacion equipo arabia">
+        <div class="meta">
+          <span class="pill">1.2</span>
+          <span>Cadenas</span>
+          <span>ε = cadena vacía</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1.2 Cadenas</h2>
+        <p>
+          Una <b>cadena</b> (string) es una secuencia finita de símbolos pertenecientes a un alfabeto.
+          La cadena vacía se representa como <code>ε</code> y tiene longitud 0.
+        </p>
+
+        <pre><code>Si Σ = {a,b}
+Cadenas válidas: ε, a, b, ab, bba, aaab
+Longitud:
+|ε| = 0
+|ab| = 2</code></pre>
+
+        <div class="callout">
+          <strong>Operación típica:</strong> la concatenación. Ejemplo: "ab" • "ba" = "abba".
+        </div>
+      </article>
+
+      <!-- 1.3 Languages -->
+      <article class="post fade-up delay-4" id="lenguajes" data-keywords="lenguajes regulares libres de contexto chomsky herramientas automatas gramaticas equipo arabia">
+        <div class="meta">
+          <span class="pill">1.3</span>
+          <span>Clasificación</span>
+          <span>Chomsky</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1.3 Lenguajes, tipos y herramientas</h2>
+        <p>
+          Un <b>lenguaje formal</b> es un conjunto de cadenas sobre un alfabeto:
+          <code>L ⊆ Σ*</code> (donde <code>Σ*</code> es el conjunto de todas las cadenas posibles con Σ).
+        </p>
+        <p>
+          Tipos principales (Jerarquía de Chomsky):
+        </p>
+        <ul>
+          <li><b>Regulares:</b> se describen con ER y autómatas finitos.</li>
+          <li><b>Libres de contexto:</b> se describen con gramáticas libres de contexto (GIC).</li>
+          <li><b>Sensibles al contexto:</b> reglas más potentes.</li>
+          <li><b>Recursivamente enumerables:</b> los más generales (Máquina de Turing).</li>
+        </ul>
+        <div class="callout">
+          <strong>Herramientas:</strong> ER, Autómatas (AFD/AFN), Gramáticas, Árboles sintácticos.
+        </div>
+      </article>
+
+      <!-- 1.4 Translator structure -->
+      <article class="post fade-up delay-1" id="traductor" data-keywords="estructura traductor lexer parser semantico codigo fuente destino equipo arabia">
+        <div class="meta">
+          <span class="pill">1.4</span>
+          <span>Traductor</span>
+          <span>Fuente → Destino</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1.4 Estructura de un traductor</h2>
+        <p>
+          Un <b>traductor</b> transforma un programa escrito en un <b>lenguaje fuente</b> a un <b>lenguaje destino</b>.
+          Ejemplo: C → Ensamblador, o Java → Bytecode.
+        </p>
+
+        <div class="diagram">
+          <div class="diagram-title"><strong>Diagrama: Flujo general de un traductor</strong><span>SVG (se imprime bonito)</span></div>
+          <div class="svgwrap">
+            <svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0.04"/>
+                </linearGradient>
+              </defs>
+              <rect x="20" y="35" width="180" height="70" rx="16" fill="url(#g1)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="110" y="76" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Código fuente</text>
+
+              <rect x="250" y="35" width="220" height="70" rx="16" fill="url(#g1)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="360" y="68" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Traductor</text>
+              <text x="360" y="90" text-anchor="middle" fill="currentColor" opacity="0.65" font-size="12">Léxico • Sintaxis • Semántica</text>
+
+              <rect x="520" y="35" width="180" height="70" rx="16" fill="url(#g1)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="610" y="76" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Código destino</text>
+
+              <path d="M200 70 L250 70" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+              <path d="M470 70 L520 70" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+              <polygon points="246,70 234,64 234,76" fill="currentColor" opacity="0.35"/>
+              <polygon points="516,70 504,64 504,76" fill="currentColor" opacity="0.35"/>
+
+              <rect x="720" y="35" width="160" height="70" rx="16" fill="url(#g1)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="800" y="68" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Ejecución</text>
+              <text x="800" y="90" text-anchor="middle" fill="currentColor" opacity="0.65" font-size="12">Máquina / VM</text>
+
+              <path d="M700 70 L720 70" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+              <polygon points="716,70 704,64 704,76" fill="currentColor" opacity="0.35"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>¿Dónde entran las ER?</strong> En el análisis léxico, para reconocer tokens (números, identificadores, palabras clave).
+        </div>
+      </article>
+
+      <!-- 1.5 Compiler phases -->
+      <article class="post fade-up delay-2" id="compilador" data-keywords="fases compilador analisis lexico sintactico semantico optimizacion generacion codigo equipo arabia">
+        <div class="meta">
+          <span class="pill">1.5</span>
+          <span>Compiladores</span>
+          <span>Pipeline</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>1.5 Fases de un compilador</h2>
+        <p>
+          Un <b>compilador</b> es un traductor especializado que convierte un programa de alto nivel a un lenguaje de bajo nivel
+          (o a un lenguaje intermedio) para ejecutarlo de forma eficiente.
+        </p>
+        <ul>
+          <li><b>Análisis léxico:</b> convierte caracteres en tokens (usa ER/autómatas).</li>
+          <li><b>Análisis sintáctico:</b> valida estructura gramatical (árbol sintáctico).</li>
+          <li><b>Análisis semántico:</b> verifica tipos, declaraciones, alcance de variables.</li>
+          <li><b>Optimización:</b> mejora el rendimiento del código.</li>
+          <li><b>Generación de código:</b> produce código destino (ensamblador, bytecode, etc.).</li>
+        </ul>
+
+        <div class="diagram">
+          <div class="diagram-title"><strong>Diagrama: Pipeline del compilador</strong><span>De izquierda a derecha</span></div>
+          <div class="svgwrap">
+            <svg viewBox="0 0 980 190" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0.04"/>
+                </linearGradient>
+              </defs>
+
+              <g fill="url(#g2)" stroke="currentColor" stroke-opacity="0.25">
+                <rect x="20"  y="55" width="140" height="70" rx="16"/>
+                <rect x="190" y="55" width="150" height="70" rx="16"/>
+                <rect x="370" y="55" width="165" height="70" rx="16"/>
+                <rect x="565" y="55" width="150" height="70" rx="16"/>
+                <rect x="745" y="55" width="215" height="70" rx="16"/>
+              </g>
+
+              <g fill="currentColor" opacity="0.85" font-size="15">
+                <text x="90"  y="95" text-anchor="middle">Léxico</text>
+                <text x="265" y="95" text-anchor="middle">Sintáctico</text>
+                <text x="452" y="95" text-anchor="middle">Semántico</text>
+                <text x="640" y="95" text-anchor="middle">Optimización</text>
+                <text x="852" y="95" text-anchor="middle">Generación de código</text>
+              </g>
+              <g fill="currentColor" opacity="0.62" font-size="12">
+                <text x="90"  y="116" text-anchor="middle">tokens</text>
+                <text x="265" y="116" text-anchor="middle">árbol</text>
+                <text x="452" y="116" text-anchor="middle">tipos</text>
+                <text x="640" y="116" text-anchor="middle">mejoras</text>
+                <text x="852" y="116" text-anchor="middle">código final</text>
+              </g>
+
+              <g stroke="currentColor" stroke-opacity="0.35" stroke-width="3">
+                <path d="M160 90 L190 90"/>
+                <path d="M340 90 L370 90"/>
+                <path d="M535 90 L565 90"/>
+                <path d="M715 90 L745 90"/>
+              </g>
+              <g fill="currentColor" opacity="0.35">
+                <polygon points="186,90 174,84 174,96"/>
+                <polygon points="366,90 354,84 354,96"/>
+                <polygon points="561,90 549,84 549,96"/>
+                <polygon points="741,90 729,84 729,96"/>
+              </g>
+
+              <text x="490" y="30" text-anchor="middle" fill="currentColor" opacity="0.70" font-size="13">
+                Un compilador procesa por fases: cada una produce información para la siguiente.
+              </text>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2 ER intro -->
+      <article class="post fade-up delay-3" id="er" data-keywords="expresiones regulares regex patrones lenguaje regular automatas equipo arabia">
+        <div class="meta">
+          <span class="pill">Tema 2</span>
+          <span>ER / Regex</span>
+          <span>Lenguajes regulares</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>2. Expresiones Regulares</h2>
+        <p>
+          Las <b>expresiones regulares (ER)</b> son un formalismo para describir <b>lenguajes regulares</b>.
+          En la vida real se usan para validar, buscar y transformar texto.
+        </p>
+        <div class="callout">
+          <strong>Conexión:</strong> ER ↔ Autómatas finitos ↔ Análisis léxico en compiladores.
+        </div>
+      </article>
+
+      <!-- 2.1 Formal definition -->
+      <article class="post fade-up delay-4" id="erdef" data-keywords="definicion formal er union concatenacion kleene estrellas parentesis equipo arabia">
+        <div class="meta">
+          <span class="pill">2.1</span>
+          <span>Definición formal</span>
+          <span>|, concatenación, *</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>2.1 Definición formal de una ER</h2>
+        <p>
+          Formalmente, una ER sobre un alfabeto <code>Σ</code> se construye con reglas:
+        </p>
+        <ul>
+          <li><code>∅</code> es una ER (lenguaje vacío).</li>
+          <li><code>ε</code> es una ER (contiene la cadena vacía).</li>
+          <li>Para cada <code>a ∈ Σ</code>, <code>a</code> es una ER.</li>
+          <li>Si <code>r</code> y <code>s</code> son ER, entonces:
+            <ul>
+              <li><code>(r|s)</code> unión (alternativa)</li>
+              <li><code>(rs)</code> concatenación</li>
+              <li><code>(r*)</code> cerradura de Kleene</li>
+            </ul>
+          </li>
+        </ul>
+
+        <pre><code>Ejemplo:
+Σ = {a,b}
+r = a(b|a)*
+
+Interpretación:
+- empieza con 'a'
+- luego repite 0 o más veces (b o a)</code></pre>
+      </article>
+
+      <!-- 2.2 Design -->
+      <article class="post fade-up delay-1" id="erdiseno" data-keywords="diseño er ejemplos correo telefono curp matricula numero identificador equipo arabia">
+        <div class="meta">
+          <span class="pill">2.2</span>
+          <span>Diseño de patrones</span>
+          <span>Ejemplos reales</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>2.2 Diseño de ER</h2>
+        <p>
+          Diseñar una ER es transformar una regla “humana” a un patrón exacto.
+          Aquí tienes ejemplos típicos (muy útiles para tareas y exposiciones):
+        </p>
+
+        <pre><code>// 1) Número entero (uno o más dígitos)
+^[0-9]+$
+
+// 2) Identificador estilo lenguaje (letra o _, luego letras/dígitos/_)
+^[A-Za-z_][A-Za-z0-9_]*$
+
+// 3) Teléfono (México 10 dígitos)
+^[0-9]{10}$
+
+// 4) Correo (simple, no perfecto pero útil)
+^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$</code></pre>
+
+        <div class="callout">
+          <strong>Pro tip:</strong> siempre usa <code>^</code> y <code>$</code> cuando quieres validar toda la cadena completa.
+        </div>
+      </article>
+
+      <!-- 2.3 Real applications -->
+      <article class="post fade-up delay-2" id="eraplicaciones" data-keywords="aplicaciones regex validacion formularios logs scraping busqueda reemplazo compiladores lexer equipo arabia">
+        <div class="meta">
+          <span class="pill">2.3</span>
+          <span>Aplicaciones reales</span>
+          <span>Casos prácticos</span>
+          <span class="pill">Equipo Arabia</span>
+        </div>
+        <h2>2.3 Aplicaciones en problemas reales</h2>
+        <p>
+          Las ER se usan en muchas áreas porque permiten encontrar patrones sin programar lógica compleja.
+        </p>
+        <ul>
+          <li><b>Validación de formularios:</b> correo, contraseña, teléfonos, matrículas.</li>
+          <li><b>Procesamiento de texto:</b> buscar/reemplazar, limpiar datos, extraer información.</li>
+          <li><b>Análisis de logs:</b> detectar IPs, fechas, errores.</li>
+          <li><b>Compiladores:</b> el lexer usa ER para separar tokens del código fuente.</li>
+        </ul>
+
+        <div class="diagram">
+          <div class="diagram-title"><strong>Diagrama: ER en análisis léxico (tokens)</strong><span>Ejemplo tipo compilador</span></div>
+          <div class="svgwrap">
+            <svg viewBox="0 0 980 210" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0.04"/>
+                </linearGradient>
+              </defs>
+
+              <rect x="20" y="55" width="260" height="95" rx="18" fill="url(#g3)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="150" y="95" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Texto de entrada</text>
+              <text x="150" y="120" text-anchor="middle" fill="currentColor" opacity="0.62" font-size="12">"int x = 25;"</text>
+
+              <rect x="330" y="55" width="300" height="95" rx="18" fill="url(#g3)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="480" y="92" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Lexer (ER / Autómata)</text>
+              <text x="480" y="118" text-anchor="middle" fill="currentColor" opacity="0.62" font-size="12">reconoce tokens</text>
+
+              <rect x="680" y="40" width="280" height="125" rx="18" fill="url(#g3)" stroke="currentColor" stroke-opacity="0.25"/>
+              <text x="820" y="70" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="16">Salida (tokens)</text>
+              <text x="820" y="98" text-anchor="middle" fill="currentColor" opacity="0.62" font-size="12">[KW:int] [ID:x] [OP:=] [NUM:25] [;]</text>
+
+              <path d="M280 102 L330 102" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+              <path d="M630 102 L680 102" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+              <polygon points="326,102 314,96 314,108" fill="currentColor" opacity="0.35"/>
+              <polygon points="676,102 664,96 664,108" fill="currentColor" opacity="0.35"/>
+
+              <text x="490" y="22" text-anchor="middle" fill="currentColor" opacity="0.70" font-size="13">
+                En compiladores, ER ayudan a identificar números, identificadores, palabras clave, etc.
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Ejemplo real:</strong> Buscar IPs en un log con <code>\b(?:\d{1,3}\.){3}\d{1,3}\b</code> (forma simple).
+        </div>
+      </article>
+
+    </div>
+
+    <!-- References -->
+    <section class="refs fade-up delay-3" id="refs" data-keywords="referencias apa chomsky hopcroft ullman dragon book regex equipo arabia">
+      <h2>📚 Referencias (formato APA 7)</h2>
+      <ol>
+        <li>Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2006). <i>Introduction to Automata Theory, Languages, and Computation</i> (3rd ed.). Pearson.</li>
+        <li>Aho, A. V., Lam, M. S., Sethi, R., &amp; Ullman, J. D. (2006). <i>Compilers: Principles, Techniques, and Tools</i> (2nd ed.). Pearson. (Conocido como “Dragon Book”).</li>
+        <li>Chomsky, N. (1956). Three models for the description of language. <i>IRE Transactions on Information Theory</i>, 2(3), 113–124.</li>
+        <li>Friedl, J. E. F. (2006). <i>Mastering Regular Expressions</i> (3rd ed.). O’Reilly Media.</li>
+        <li>Russ Cox. (2007). Regular Expression Matching Can Be Simple And Fast. (Artículo técnico sobre ER y autómatas).</li>
+      </ol>
+      <div class="callout">
+        <strong>Créditos:</strong> Elaborado por <b>Equipo Arabia</b>.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><b>Lenguajes Formales & ER</b> <span class="team-badge" style="margin-left:8px;">Equipo Arabia</span></div>
+    <div>Tip: Presiona <b>PDF</b> para exportar a exposición.</div>
+  </footer>
+
+  <script>
+    // Theme (light/dark) with persistence
+    const html = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('blog_theme');
+    if (savedTheme) html.setAttribute('data-theme', savedTheme);
+
+    themeBtn.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('blog_theme', next);
+    });
+
+    // Print / PDF
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    // Search (filters posts/sections by keywords + text)
+    const searchInput = document.getElementById('searchInput');
+    const items = Array.from(document.querySelectorAll('[data-keywords]'));
+
+    function normalize(s){
+      return (s || "")
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,''); // remove accents
+    }
+
+    function applySearch(){
+      const q = normalize(searchInput.value.trim());
+      items.forEach(el => {
+        const kw = normalize(el.getAttribute('data-keywords'));
+        const text = normalize(el.innerText);
+        const show = !q || kw.includes(q) || text.includes(q);
+        el.style.display = show ? '' : 'none';
+      });
+    }
+
+    searchInput.addEventListener('input', applySearch);
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href');
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+        history.pushState(null, '', id);
+      });
+    });
+  </script>
+</body>
+</html>
